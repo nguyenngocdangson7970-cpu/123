@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn tập trắc nghiệm Quản trị học (50 câu)</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f4f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 16px;
+            box-sizing: border-box;
+        }
+        .box {
+            background: white;
+            padding: 28px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 560px;
+            text-align: center;
+        }
+        #progress {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        #question {
+            font-size: 18px;
+            color: #1e293b;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        button.option-btn {
+            display: block;
+            width: 100%;
+            padding: 12px 14px;
+            margin: 8px 0;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #ffffff;
+            cursor: pointer;
+            font-size: 15px;
+            text-align: left;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        button.option-btn:hover:not(:disabled) {
+            background-color: #e2e8f0;
+        }
+        button.option-btn:disabled {
+            cursor: default;
+        }
+        /* Khi đúng: tô màu xanh lá */
+        .correct-green {
+            background-color: #16a34a !important;
+            border-color: #15803d !important;
+            color: #ffffff !important;
+            font-weight: bold;
+        }
+        /* Khi sai: tô màu đỏ */
+        .wrong-red {
+            background-color: #dc2626 !important;
+            border-color: #b91c1c !important;
+            color: #ffffff !important;
+            font-weight: bold;
+        }
+        #result {
+            font-size: 15px;
+            font-weight: bold;
+            margin-top: 12px;
+            min-height: 22px;
+        }
+        #next-btn, #restart-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        #next-btn {
+            background-color: #2563eb;
+        }
+        #next-btn:hover {
+            background-color: #1d4ed8;
+        }
+        #restart-btn {
+            background-color: #059669;
+            display: none;
+        }
+        #restart-btn:hover {
+            background-color: #047857;
+        }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <div id="progress">Câu 1 / 50</div>
+        <h2 id="question">Đang tải câu hỏi...</h2>
+        <div id="options"></div>
+        <p id="result"></p>
+        <button id="next-btn" onclick="nextQuestion()">Câu tiếp theo</button>
+        <button id="restart-btn" onclick="restartQuiz()">Làm lại từ đầu</button>
+    </div>
+
+    <script>
+        const quizData = [
+            // ===== CHƯƠNG 2: LỊCH SỬ PHÁT TRIỂN CÁC LÝ THUYẾT QUẢN TRỊ (18 câu) =====
+            { q: "Ai là tác giả của 4 nguyên tắc quản trị khoa học?", options: ["Henri Fayol", "Max Weber", "Frederick W. Taylor", "Elton Mayo"], answer: 2 },
+            { q: "Nguyên tắc đầu tiên trong 4 nguyên tắc quản trị khoa học của Taylor là gì?", options: ["Xây dựng phương pháp khoa học cho từng công việc", "Tuyển chọn công nhân theo cảm tính", "Để công nhân tự nghĩ cách làm", "Phạt nặng khi công nhân làm chậm"], answer: 0 },
+            { q: "Ai được mệnh danh là cha đẻ ngành máy tính và đề xuất chuyên môn hóa lao động, trả lương theo năng suất?", options: ["Henry Gantt", "Charles Babbage", "Frank Gilbreth", "Max Weber"], answer: 1 },
+            { q: "Vợ chồng Frank & Lillian Gilbreth nổi tiếng với nghiên cứu nào?", options: ["Biểu đồ theo dõi dự án", "Mô hình quan liêu hợp lý", "Thời gian và động tác làm việc để loại bỏ thao tác dư thừa", "Tháp nhu cầu 5 bậc"], answer: 2 },
+            { q: "Biểu đồ Gantt (của Henry Gantt) là công cụ dùng để làm gì?", options: ["Đánh giá tâm lý nhân viên", "Quản lý dự án và theo dõi tiến độ công việc theo thời gian", "Tính toán chi phí marketing", "Phân loại môi trường vĩ mô"], answer: 1 },
+            { q: "Max Weber đề xuất mô hình tổ chức nào trong tác phẩm 'Kinh tế và Xã hội học'?", options: ["Tổ chức tự do", "Tổ chức ma trận", "Tổ chức quan liêu hợp lý", "Tổ chức linh hoạt"], answer: 2 },
+            { q: "Điểm yếu chính của mô hình tổ chức quan liêu hợp lý của Max Weber là gì?", options: ["Thiếu sự nhất quán", "Trách nhiệm chồng chéo", "Thủ tục cứng nhắc, thiếu sáng tạo, không cá nhân hóa nhân viên", "Không có hồ sơ văn bản"], answer: 2 },
+            { q: "Henri Fayol đã phát triển bao nhiêu nguyên tắc quản lý trong tác phẩm năm 1916?", options: ["4 nguyên tắc", "7 nguyên tắc", "10 nguyên tắc", "14 nguyên tắc"], answer: 3 },
+            { q: "Theo Henri Fayol, 5 chức năng chính của nhà quản lý gồm những gì?", options: ["Lập kế hoạch, Tổ chức, Chỉ huy, Phối hợp, Kiểm soát", "Tuyển dụng, Đào tạo, Trả lương, Đánh giá, Sa thải", "Thu thập, Xử lý, Lưu trữ, Phân tích, Báo cáo", "Sáng tạo, Giao tiếp, Đàm phán, Đầu tư, Mở rộng"], answer: 0 },
+            { q: "Thuyết quản trị tân cổ điển tập trung nghiên cứu yếu tố nào?", options: ["Chỉ tập trung vào máy móc và công cụ", "Các yếu tố nhân văn như nhu cầu, động cơ và mối quan hệ giữa nhân viên với tổ chức", "Chỉ tập trung vào định lượng toán học", "Chỉ tập trung vào rào cản gia nhập ngành"], answer: 1 },
+            { q: "Ai là người cho rằng quản trị hiệu quả là 'quyền lực cùng nhau', không phải áp đặt?", options: ["Frederick Taylor", "Max Weber", "Mary Parker Follett", "William Ouchi"], answer: 2 },
+            { q: "Thí nghiệm Hawthorne được thực hiện tại nhà máy Western Electric (Chicago) đã phát hiện ra điều gì?", options: ["Ánh sáng càng tối thì năng suất luôn giảm mạnh", "Dù điều kiện ánh sáng cải thiện hay xấu đi, năng suất công nhân đều tăng nhờ yếu tố tâm lý – xã hội", "Chỉ có tiền lương mới làm tăng năng suất", "Máy móc quyết định 100% năng suất"], answer: 1 },
+            { q: "Theo Tháp nhu cầu Maslow, thứ tự đúng từ thấp đến cao là gì?", options: ["Sinh lý → An toàn → Xã hội → Được quý trọng → Thể hiện bản thân", "An toàn → Sinh lý → Xã hội → Thể hiện bản thân → Được quý trọng", "Sinh lý → Xã hội → An toàn → Được quý trọng → Thể hiện bản thân", "Thể hiện bản thân → Được quý trọng → Xã hội → An toàn → Sinh lý"], answer: 0 },
+            { q: "Theo Douglas McGregor, Thuyết X nhìn nhận bản chất con người như thế nào?", options: ["Tự giác, thích trách nhiệm và sáng tạo", "Không thích làm việc, thiếu tham vọng, thích được chỉ đạo và cần kiểm soát chặt", "Luôn đặt lợi ích tập thể lên trên hết", "Không cần bất kỳ quy định nào"], answer: 1 },
+            { q: "Thực tiễn: Với công việc đòi hỏi tư duy, sáng tạo và sự chủ động cao, nhà quản trị nên áp dụng phương pháp của thuyết nào?", options: ["Thuyết X", "Thuyết Y", "Chủ nghĩa quan liêu cứng nhắc", "Kiểm soát tuyệt đối"], answer: 1 },
+            { q: "Thuyết Z của William G. Ouchi (1981) là sự kết hợp thực tiễn quản lý của hai quốc gia nào?", options: ["Anh và Pháp", "Đức và Anh", "Mỹ và Nhật Bản", "Trung Quốc và Hàn Quốc"], answer: 2 },
+            { q: "Thực tiễn: Đặt hàng trên Shopee, hệ thống tự động ghi nhận đơn, kiểm kho, tìm shipper và gửi thông báo. Đây là ứng dụng của nhánh quản trị hiện đại nào?", options: ["Quản trị hệ thống thông tin (MIS)", "Thuyết quan liêu", "Thuyết X", "Lý thuyết cổ điển"], answer: 0 },
+            { q: "Thực tiễn: Grab tính giá cước, tìm tài xế gần nhất và dự đoán khu vực đông khách dựa trên dữ liệu và toán học. Đây là ứng dụng của nhánh nào?", options: ["Quản trị tâm lý xã hội", "Quản trị định lượng", "Thuyết nhu cầu Maslow", "Chủ nghĩa hành chính"], answer: 1 },
+
+            // ===== CHƯƠNG 3: MÔI TRƯỜNG QUẢN TRỊ (17 câu) =====
+            { q: "Môi trường quản trị bao gồm những thành phần nào?", options: ["Chỉ các yếu tố bên trong doanh nghiệp", "Chỉ các yếu tố bên ngoài doanh nghiệp", "Tổng hợp các yếu tố bên trong và bên ngoài ảnh hưởng trực tiếp hoặc gián tiếp đến tổ chức", "Chỉ khách hàng và đối thủ cạnh tranh"], answer: 2 },
+            { q: "Môi trường bên ngoài tổ chức bao gồm 3 cấp độ nào?", options: ["Vĩ mô, vi mô và quốc tế", "Nhân lực, tài chính và R&D", "Chiến lược, chiến thuật và tác nghiệp", "Sản xuất, kinh doanh và văn hóa"], answer: 0 },
+            { q: "Mô hình 5 áp lực cạnh tranh trong môi trường vi mô là của ai?", options: ["Henri Fayol", "Michael Porter", "Abraham Maslow", "Max Weber"], answer: 1 },
+            { q: "Năm áp lực cạnh tranh trong mô hình của Michael Porter gồm những gì?", options: ["Đối thủ hiện tại, đối thủ tiềm ẩn, khách hàng, nhà cung cấp, sản phẩm thay thế", "Kinh tế, chính trị, văn hóa, công nghệ, tự nhiên", "Nhân lực, tài chính, R&D, sản xuất, văn hóa", "Dự báo, hợp đồng, kết nạp, liên kết, quảng cáo"], answer: 0 },
+            { q: "Thực tiễn: VinFast (2017) tạo áp lực cạnh tranh với Toyota, Hyundai, Kia tại Việt Nam; hoặc ứng dụng học ngoại ngữ đe dọa trung tâm truyền thống. Đây là ví dụ của áp lực nào?", options: ["Nhà cung cấp", "Sản phẩm thay thế", "Chính sách nội bộ", "Văn hóa tổ chức"], answer: 1 },
+            { q: "Khi số lượng nhà cung cấp trên thị trường rất ít hoặc độc quyền thì doanh nghiệp sẽ thế nào?", options: ["Hoàn toàn chủ động về giá", "Bị phụ thuộc và rủi ro tăng cao", "Không cần quan tâm đến chất lượng đầu vào", "Giảm được mọi chi phí cố định"], answer: 1 },
+            { q: "Rào cản rút lui càng cao thì mức độ cạnh tranh giữa các đối thủ hiện tại sẽ ra sao?", options: ["Càng giảm nhẹ", "Càng gay gắt do chi phí cố định lớn", "Không có sự thay đổi", "Tự động biến mất"], answer: 1 },
+            { q: "Mục đích chính của việc phân tích môi trường bên trong (nội bộ) là gì?", options: ["Xác định cơ hội và nguy cơ", "Xác định điểm mạnh và điểm yếu của tổ chức", "Đo lường lạm phát quốc gia", "Phân tích rào cản pháp luật quốc tế"], answer: 1 },
+            { q: "Các yếu tố nào sau đây thuộc môi trường BÊN TRONG (nội bộ)?", options: ["Nguồn nhân lực, tài chính, R&D, sản xuất kinh doanh, văn hóa tổ chức", "Đối thủ tiềm ẩn và khách hàng", "Tình hình kinh tế và chính trị – pháp luật", "Nhà cung cấp và sản phẩm thay thế"], answer: 0 },
+            { q: "Yếu tố nội bộ nào quyết định vị thế lâu dài thông qua cải tiến kỹ thuật, ứng dụng công nghệ mới và phát triển sản phẩm mới?", options: ["Khả năng nghiên cứu & phát triển (R&D)", "Thủ tục hành chính", "Chính sách thuế", "Rào cản gia nhập ngành"], answer: 0 },
+            { q: "Chuẩn mực, khuôn mẫu và giá trị truyền thống mà mọi thành viên tôn trọng và tuân theo tự nguyện được gọi là gì?", options: ["Luật pháp quốc gia", "Văn hóa tổ chức", "Môi trường vĩ mô", "Môi trường quốc tế"], answer: 1 },
+            { q: "Có mấy giải pháp quản trị bất trắc môi trường chính được trình bày trong Chương 3?", options: ["4 giải pháp", "5 giải pháp", "7 giải pháp", "10 giải pháp"], answer: 2 },
+            { q: "Thực tiễn: Điện lực áp dụng giá điện cao vào giờ cao điểm (18:00–21:00) và giá thấp vào các giờ còn lại để điều tiết nhu cầu. Đây là giải pháp quản trị bất trắc nào?", options: ["Giải pháp dự báo", "Giải pháp phân bổ ảnh hưởng", "Giải pháp kết nạp", "Giải pháp hợp đồng"], answer: 1 },
+            { q: "Thực tiễn: Trong thiên tai, dịch bệnh, bệnh viện ưu tiên giường bệnh cho các ca nặng nhất. Đây là giải pháp quản trị bất trắc nào?", options: ["Giải pháp cấp phát hạn chế", "Giải pháp liên kết", "Giải pháp quảng cáo", "Giải pháp đầu vào"], answer: 0 },
+            { q: "Thực tiễn: Doanh nghiệp vận tải ký hợp đồng dài hạn với nhà cung ứng xăng dầu để giảm thiểu rủi ro khi giá nhiên liệu thế giới biến động. Đây là giải pháp nào?", options: ["Giải pháp hợp đồng", "Giải pháp kết nạp", "Giải pháp cấp phát hạn chế", "Giải pháp trung gian"], answer: 0 },
+            { q: "Thực tiễn: Trường đại học mời doanh nghiệp tham gia hội đồng để hợp tác và giảm thiểu rủi ro. Đây là ví dụ của giải pháp nào?", options: ["Giải pháp phân bổ ảnh hưởng", "Giải pháp kết nạp", "Giải pháp quảng cáo", "Giải pháp dự báo"], answer: 1 },
+            { q: "Thực tiễn: Grab + Momo (thanh toán), Highlands + GrabFood (phân phối), Samsung + Android (công nghệ) là ví dụ của giải pháp nào?", options: ["Giải pháp liên kết", "Giải pháp cấp phát hạn chế", "Giải pháp dự báo", "Giải pháp kiểm soát đầu vào"], answer: 0 },
+
+            // ===== CHƯƠNG 9: CHỨC NĂNG KIỂM SOÁT (15 câu) =====
+            { q: "Chức năng kiểm soát trong quản trị là gì?", options: ["Tiến trình kiểm tra, giám sát và đánh giá hiệu suất để đảm bảo hoạt động đi đúng hướng và đạt mục tiêu đã hoạch định", "Chỉ là việc trừng phạt nhân viên làm sai", "Xây dựng sơ đồ cơ cấu tổ chức", "Nghiên cứu thị trường quốc tế"], answer: 0 },
+            { q: "Thứ tự đúng của 3 bước trong tiến trình kiểm soát theo Chương 9 là gì?", options: ["Điều chỉnh sai lệch → Đo lường → Xây dựng tiêu chuẩn", "Xây dựng tiêu chuẩn → Đo lường & so sánh kết quả → Điều chỉnh sai lệch", "Đo lường → Xây dựng tiêu chuẩn → Điều chỉnh sai lệch", "Xây dựng tiêu chuẩn → Điều chỉnh sai lệch → Đo lường"], answer: 1 },
+            { q: "Thực tiễn: Quy định 'thời gian phục vụ món dưới 10 phút, tỷ lệ khiếu nại dưới 2%, điểm hài lòng tối thiểu 4,5/5' thuộc bước nào?", options: ["Xây dựng tiêu chuẩn", "Đo lường kết quả", "Điều chỉnh sai lệch", "Kiểm soát phản hồi"], answer: 0 },
+            { q: "Phương pháp thu thập thông tin kiểm soát nào trực tiếp nhất, bao quát nhưng tốn thời gian và dễ bị ảnh hưởng bởi thành kiến?", options: ["Báo cáo thống kê", "Quan sát cá nhân", "Báo cáo bằng văn bản", "Trình bày bằng lời"], answer: 1 },
+            { q: "Khi so sánh kết quả thực tế với tiêu chuẩn và phát hiện sai lệch nằm trong khoảng chấp nhận được, nhà quản trị nên làm gì?", options: ["Phạt toàn bộ nhân viên", "Không hành động và tiếp tục theo dõi", "Thay đổi toàn bộ ban giám đốc", "Đóng cửa bộ phận đó"], answer: 1 },
+            { q: "Thực tiễn: Nếu nhân viên liên tục vượt chỉ tiêu rất xa, nhà quản trị nên xem xét hành động nào?", options: ["Kiểm chứng lại tiêu chuẩn (liệu mục tiêu có quá dễ và cần nâng lên không)", "Cắt giảm lương", "Bỏ qua hoàn toàn không theo dõi", "Đuổi việc quản lý"], answer: 0 },
+            { q: "Ba hình thức kiểm soát cơ bản theo thời điểm gồm những gì?", options: ["Cấp cao, cấp trung, cấp cơ sở", "Lường trước, đồng thời, phản hồi", "Bên trong, bên ngoài, quốc tế", "Độc đoán, dân chủ, tự do"], answer: 1 },
+            { q: "Hình thức kiểm soát nào ít tốn chi phí nhất và mang ý nghĩa 'phòng bệnh hơn chữa bệnh'?", options: ["Kiểm soát lường trước", "Kiểm soát đồng thời", "Kiểm soát phản hồi", "Kiểm soát sau sự cố"], answer: 0 },
+            { q: "Thực tiễn: Đào tạo nhân viên mới trước khi triển khai dự án để đảm bảo đủ kỹ năng thuộc hình thức kiểm soát nào?", options: ["Kiểm soát lường trước", "Kiểm soát đồng thời", "Kiểm soát phản hồi", "Kiểm soát tài chính"], answer: 0 },
+            { q: "Thực tiễn: Quản lý giám sát trực tiếp định kỳ để đảm bảo nhân viên làm đúng quy trình và tiến độ đang diễn ra là hình thức nào?", options: ["Kiểm soát lường trước", "Kiểm soát đồng thời", "Kiểm soát phản hồi", "Kiểm soát định lượng"], answer: 1 },
+            { q: "Thực tiễn: Kiểm toán tháng 12 phát hiện lỗ từ tháng 10 do sai lầm quản lý từ tháng 7. Đây là hình thức kiểm soát nào?", options: ["Kiểm soát lường trước", "Kiểm soát đồng thời", "Kiểm soát phản hồi", "Kiểm soát phòng ngừa"], answer: 2 },
+            { q: "Theo Koontz và O'Donnell (1976), có bao nhiêu nguyên tắc cốt lõi khi xây dựng cơ chế kiểm soát hiệu quả?", options: ["4 nguyên tắc", "5 nguyên tắc", "7 nguyên tắc", "9 nguyên tắc"], answer: 2 },
+            { q: "Nguyên tắc 'Tập trung điểm trọng yếu' trong kiểm soát nhấn mạnh điều gì?", options: ["Kiểm soát càng dàn trải càng tốt", "Xác định đúng vị trí, yếu tố quan trọng, tránh kiểm soát dàn trải gây lãng phí", "Đánh giá dựa trên cảm tính", "Chờ xong việc mới kiểm tra"], answer: 1 },
+            { q: "Nguyên tắc nào yêu cầu đánh giá dựa trên tiêu chuẩn rõ ràng, không phụ thuộc quan điểm chủ quan của người quản lý?", options: ["Cá nhân hóa", "Tính khách quan", "Phù hợp với tổ chức", "Điều chỉnh kịp thời"], answer: 1 },
+            { q: "Nguyên tắc 'Điều chỉnh kịp thời' đòi hỏi nhà quản trị phải làm gì?", options: ["Tránh đầu tư công nghệ", "Giải quyết ngay sai lệch khi phát hiện (điều chỉnh kế hoạch, cơ cấu hoặc đào tạo lại)", "Chỉ lập kế hoạch không cần kiểm tra", "Thiết kế báo cáo thật rườm rà"], answer: 1 }
+        ];
+
+        let currentIndex = 0;
+        let score = 0;
+        let isLocked = false;
+
+        function loadQuestion() {
+            isLocked = false;
+            const data = quizData[currentIndex];
+            document.getElementById("progress").innerText =
+                "Câu " + (currentIndex + 1) + " / " + quizData.length;
+            document.getElementById("question").innerText = data.q;
+            document.getElementById("result").innerText = "";
+
+            const optionsDiv = document.getElementById("options");
+            optionsDiv.innerHTML = "";
+
+            for (let i = 0; i < data.options.length; i++) {
+                const btn = document.createElement("button");
+                btn.className = "option-btn";
+                btn.innerText = data.options[i];
+                btn.onclick = function () {
+                    checkAnswer(i, btn);
+                };
+                optionsDiv.appendChild(btn);
+            }
+        }
+
+        function checkAnswer(selectedIndex, clickedBtn) {
+            if (isLocked) return;
+            isLocked = true;
+
+            const correctIndex = quizData[currentIndex].answer;
+            const resultEl = document.getElementById("result");
+            const allBtns = document.getElementById("options").querySelectorAll("button");
+
+            if (selectedIndex === correctIndex) {
+                // ĐÚNG: chỉ tô xanh lá và hiện "Chính xác!"
+                score++;
+                clickedBtn.classList.add("correct-green");
+                resultEl.innerText = "Chính xác!";
+                resultEl.style.color = "#16a34a";
+            } else {
+                // SAI: tô đỏ câu đã chọn, tự tô xanh câu đúng
+                clickedBtn.classList.add("wrong-red");
+                allBtns[correctIndex].classList.add("correct-green");
+                resultEl.innerText = "Sai";
+                resultEl.style.color = "#dc2626";
+            }
+
+            // Khóa tất cả đáp án, chờ người dùng tự bấm "Câu tiếp theo"
+            allBtns.forEach(b => b.disabled = true);
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            if (currentIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                const percent = Math.round((score / quizData.length) * 100);
+                document.getElementById("progress").innerText = "Hoàn thành bài ôn tập";
+                document.getElementById("question").innerText =
+                    "Tổng điểm: " + score + " / " + quizData.length + " câu đúng (" + percent + "%)";
+                document.getElementById("options").innerHTML = "";
+                document.getElementById("result").innerText = "";
+                document.getElementById("next-btn").style.display = "none";
+                document.getElementById("restart-btn").style.display = "block";
+            }
+        }
+
+        function restartQuiz() {
+            currentIndex = 0;
+            score = 0;
+            document.getElementById("next-btn").style.display = "block";
+            document.getElementById("restart-btn").style.display = "none";
+            loadQuestion();
+        }
+
+        loadQuestion();
+    </script>
+</body>
+</html>
